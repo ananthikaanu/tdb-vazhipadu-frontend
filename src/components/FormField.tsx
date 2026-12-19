@@ -31,7 +31,7 @@ export default function FormField({ id, label, error, hint, children }: FormFiel
         </p>
       )}
       {error && (
-        <p id={errorId} className="mt-1 text-sm font-medium text-red-800">
+        <p id={errorId} role="alert" className="mt-1 text-sm font-medium text-red-800">
           {error}
         </p>
       )}

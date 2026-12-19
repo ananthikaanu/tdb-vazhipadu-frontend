@@ -1,1 +1,14 @@
 @import "tailwindcss";
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-orange-800);
+    outline-offset: 2px;
+  }
+
+  button,
+  select,
+  input {
+    min-height: 2.75rem;
+  }
+}

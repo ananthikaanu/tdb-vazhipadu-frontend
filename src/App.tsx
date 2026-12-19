@@ -11,13 +11,19 @@ const navigationLinks = [
 ]
 
 function navLinkClassName({ isActive }: { isActive: boolean }): string {
-  const base = 'rounded px-3 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  const base = 'inline-flex min-h-11 items-center rounded px-3 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
   return isActive ? `${base} bg-white text-orange-900` : `${base} text-white hover:bg-orange-800`
 }
 
 export default function App() {
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900">
+      <a
+        href="#main-content"
+        className="sr-only rounded bg-white font-semibold text-orange-900 focus:not-sr-only focus:px-4 focus:py-3 focus:fixed focus:top-2 focus:left-2 focus:z-20"
+      >
+        Skip to main content
+      </a>
       <header className="bg-orange-900">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3">
           <p className="text-lg font-bold text-white">Vazhipadu Booking</p>
@@ -34,7 +40,7 @@ export default function App() {
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-6 focus:outline-none">
         <Routes>
           <Route path="/" element={<OfferingsPage />} />
           <Route path="/cart" element={<CartPage />} />

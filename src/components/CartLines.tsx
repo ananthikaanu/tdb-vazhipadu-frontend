@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import { cartTotal, MAX_QUANTITY, MIN_QUANTITY, useCartStore, type CartLine } from '../store/cart'
 
 const stepButtonClassName =
-  'flex h-9 w-9 items-center justify-center rounded border border-stone-300 bg-white text-lg font-semibold hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-800 disabled:cursor-not-allowed disabled:text-stone-400'
+  'flex h-11 w-11 items-center justify-center rounded border border-stone-300 bg-white text-lg font-semibold hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-800 disabled:cursor-not-allowed disabled:text-stone-400'
 
 export default function CartLines() {
   const lines = useCartStore((state) => state.lines)

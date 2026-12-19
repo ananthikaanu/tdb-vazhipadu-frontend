@@ -30,11 +30,9 @@ export default function FormField({ id, label, error, hint, children }: FormFiel
           {hint}
         </p>
       )}
-      {error && (
-        <p id={errorId} className="mt-1 text-sm font-medium text-red-800">
-          {error}
-        </p>
-      )}
+      <p id={errorId} aria-live="polite" className="mt-1 text-sm font-medium text-red-800 empty:hidden">
+        {error}
+      </p>
     </div>
   )
 }

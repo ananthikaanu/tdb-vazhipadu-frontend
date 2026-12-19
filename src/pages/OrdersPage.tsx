@@ -98,12 +98,13 @@ export default function OrdersPage() {
 
   const data = ordersQuery.data
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1
+  const isPastLastPage = page > totalPages
 
   useEffect(() => {
-    if (data && !ordersQuery.isPlaceholderData && page > totalPages) {
+    if (data && !ordersQuery.isPlaceholderData && isPastLastPage) {
       goToPage(totalPages, { replace: true })
     }
-  }, [data, ordersQuery.isPlaceholderData, page, totalPages, goToPage])
+  }, [data, ordersQuery.isPlaceholderData, isPastLastPage, totalPages, goToPage])
 
   function focusCancelledMessage(event: Event) {
     if (cancelledMessageRef.current) {
@@ -155,11 +156,11 @@ export default function OrdersPage() {
         </div>
       )}
 
-      {data && data.items.length === 0 && (
+      {data && data.total === 0 && (
         <p className="rounded border border-stone-200 bg-white p-4 text-stone-700">No orders match these filters.</p>
       )}
 
-      {data && data.items.length > 0 && (
+      {data && data.total > 0 && !isPastLastPage && (
         <div className={ordersQuery.isPlaceholderData ? 'opacity-60' : undefined} aria-busy={ordersQuery.isFetching}>
           <p className="mb-2 text-sm text-stone-600">
             {data.total} {data.total === 1 ? 'order' : 'orders'}
@@ -168,7 +169,7 @@ export default function OrdersPage() {
         </div>
       )}
 
-      {data && data.total > 0 && <Pagination page={page} totalPages={totalPages} onPageChange={goToPage} />}
+      {data && data.total > 0 && !isPastLastPage && <Pagination page={page} totalPages={totalPages} onPageChange={goToPage} />}
 
       {orderToCancel && (
         <ConfirmDialog

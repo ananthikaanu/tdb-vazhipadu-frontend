@@ -155,6 +155,7 @@ describe('OrdersPage', () => {
 
     expect(await screen.findByText('Page 3 of 3')).toBeInTheDocument()
     expect(currentSearchParams().get('page')).toBe('3')
+    expect(screen.queryByText('No orders match these filters.')).not.toBeInTheDocument()
   })
 
   it('searches by phone after typing stops and resets the page', async () => {

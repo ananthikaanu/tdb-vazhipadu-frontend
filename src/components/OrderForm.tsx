@@ -12,6 +12,8 @@ import FormField from './FormField'
 
 interface OrderFormProps {
   onSubmit: (details: OrderDetails) => void
+  isSubmitting: boolean
+  submitError: string | null
 }
 
 const emptyDetails: DefaultValues<OrderDetailsInput> = {
@@ -25,7 +27,7 @@ function inputClassName(hasError: boolean): string {
   return `w-full rounded border bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-800 ${border}`
 }
 
-export default function OrderForm({ onSubmit }: OrderFormProps) {
+export default function OrderForm({ onSubmit, isSubmitting, submitError }: OrderFormProps) {
   const {
     register,
     handleSubmit,
@@ -93,11 +95,19 @@ export default function OrderForm({ onSubmit }: OrderFormProps) {
           />
         )}
       </FormField>
+      {submitError && (
+        <div role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-red-900">
+          <p className="font-semibold">Your order was not placed</p>
+          <p className="mt-1 text-sm">{submitError}</p>
+          <p className="mt-1 text-sm">Your cart and details are kept. Place the order again to retry.</p>
+        </div>
+      )}
       <button
         type="submit"
-        className="w-full rounded bg-orange-800 px-4 py-3 font-semibold text-white hover:bg-orange-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-800 sm:w-auto"
+        disabled={isSubmitting}
+        className="w-full rounded bg-orange-800 px-4 py-3 font-semibold text-white hover:bg-orange-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-800 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
       >
-        Place order
+        {isSubmitting ? 'Placing order...' : 'Place order'}
       </button>
     </form>
   )

@@ -17,6 +17,7 @@ async function expectRejection(promise: Promise<unknown>, message: RegExp): Prom
 
 function pushpanjaliAndArchanaRequest(templeId: string): CreateOrderRequest {
   return {
+    idempotencyKey: crypto.randomUUID(),
     templeId,
     items: [
       { offeringId: `${templeId}-pushpanjali`, quantity: 2 },
@@ -64,6 +65,16 @@ describe('mock API', () => {
     const page = await settle(getOrders({ page: 1, pageSize: 10 }))
     expect(page.total).toBe(51)
     expect(page.items[0].id).toBe(order.id)
+  })
+
+  it('returns the same order when the same idempotency key is sent twice', async () => {
+    const request = pushpanjaliAndArchanaRequest('sabarimala')
+    const [first, second] = await settle(Promise.all([createOrder(request), createOrder(request)]))
+
+    expect(second.id).toBe(first.id)
+    expect(second.orderNumber).toBe(first.orderNumber)
+    const page = await settle(getOrders({ page: 1, pageSize: 10 }))
+    expect(page.total).toBe(51)
   })
 
   it('refuses to book an inactive offering', async () => {

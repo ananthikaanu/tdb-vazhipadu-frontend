@@ -1,8 +1,7 @@
-import { useQuery } from '@tanstack/react-query'
-import { format, parseISO } from 'date-fns'
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { getTemples } from '../api'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useRef } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { createOrder, getTemples } from '../api'
 import CartLines from '../components/CartLines'
 import OrderForm from '../components/OrderForm'
 import type { OrderDetails } from '../lib/orderDetails'
@@ -10,10 +9,43 @@ import { useCartStore } from '../store/cart'
 
 export default function CartPage() {
   const templeId = useCartStore((state) => state.templeId)
-  const hasLines = useCartStore((state) => state.lines.length > 0)
-  const [checkedDetails, setCheckedDetails] = useState<OrderDetails | null>(null)
+  const lines = useCartStore((state) => state.lines)
+  const clearCart = useCartStore((state) => state.clearCart)
+  const hasLines = lines.length > 0
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const isPlacingOrder = useRef(false)
+  const idempotencyKey = useRef<string | null>(null)
   const templesQuery = useQuery({ queryKey: ['temples'], queryFn: getTemples, enabled: hasLines })
   const temple = templesQuery.data?.find((candidate) => candidate.id === templeId)
+
+  const placeOrder = useMutation({
+    mutationFn: createOrder,
+    retry: false,
+    onSuccess: (order) => {
+      idempotencyKey.current = null
+      clearCart()
+      void queryClient.invalidateQueries({ queryKey: ['orders'] })
+      navigate(`/orders/${order.orderNumber}/confirmation`, { state: { order } })
+    },
+    onSettled: () => {
+      isPlacingOrder.current = false
+    },
+  })
+
+  function handleOrderDetails(details: OrderDetails) {
+    if (isPlacingOrder.current || !templeId) {
+      return
+    }
+    isPlacingOrder.current = true
+    idempotencyKey.current ??= crypto.randomUUID()
+    placeOrder.mutate({
+      idempotencyKey: idempotencyKey.current,
+      templeId,
+      items: lines.map(({ offeringId, quantity }) => ({ offeringId, quantity })),
+      ...details,
+    })
+  }
 
   return (
     <div className="space-y-6">
@@ -24,15 +56,11 @@ export default function CartPage() {
       {hasLines ? (
         <div className="grid gap-8 lg:grid-cols-2">
           <CartLines />
-          <div className="space-y-4">
-            <OrderForm onSubmit={setCheckedDetails} />
-            {checkedDetails && (
-              <p role="status" className="rounded border border-green-300 bg-green-50 p-4 text-green-900">
-                Details checked for {checkedDetails.devoteeName} ({checkedDetails.nakshatra}) on{' '}
-                {format(parseISO(checkedDetails.offeringDate), 'd MMM yyyy')}.
-              </p>
-            )}
-          </div>
+          <OrderForm
+            onSubmit={handleOrderDetails}
+            isSubmitting={placeOrder.isPending}
+            submitError={placeOrder.error?.message ?? null}
+          />
         </div>
       ) : (
         <div role="status" className="rounded border border-stone-200 bg-white p-4">

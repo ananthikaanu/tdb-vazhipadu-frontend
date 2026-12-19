@@ -36,6 +36,7 @@ export interface Order {
 }
 
 export interface CreateOrderRequest {
+  idempotencyKey: string
   templeId: string
   items: { offeringId: string; quantity: number }[]
   devoteeName: string

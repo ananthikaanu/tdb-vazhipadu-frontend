@@ -1,5 +1,6 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
 import CartPage from './pages/CartPage'
+import ConfirmationPage from './pages/ConfirmationPage'
 import OfferingsPage from './pages/OfferingsPage'
 import OrdersPage from './pages/OrdersPage'
 
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="/" element={<OfferingsPage />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/orders/:orderNumber/confirmation" element={<ConfirmationPage />} />
         </Routes>
       </main>
     </div>

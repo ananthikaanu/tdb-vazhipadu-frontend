@@ -73,6 +73,7 @@ describe('CartPage', () => {
     await user.click(screen.getByRole('button', { name: 'Remove Archana' }))
     expect(screen.queryByRole('listitem', { name: 'Archana' })).not.toBeInTheDocument()
     expect(screen.getByLabelText('Cart total')).toHaveTextContent('₹30')
+    expect(screen.getByRole('heading', { name: 'Offerings' })).toHaveFocus()
 
     await user.click(screen.getByRole('button', { name: 'Decrease Pushpanjali quantity' }))
     expect(screen.getByRole('status')).toHaveTextContent('Your cart is empty. Add at least one offering to place an order.')

@@ -14,6 +14,7 @@ function failureRateFromEnv(): number {
 let failureRate = failureRateFromEnv()
 let orders: Order[] = createSeedOrders()
 let nextOrderSequence = FIRST_ORDER_NUMBER + SEED_ORDER_COUNT
+let ordersByIdempotencyKey = new Map<string, Order>()
 
 export function setFailureRate(rate: number): void {
   if (!(rate >= 0 && rate <= 1)) {
@@ -29,6 +30,7 @@ export function getFailureRate(): number {
 export function resetMockApi(): void {
   orders = createSeedOrders()
   nextOrderSequence = FIRST_ORDER_NUMBER + SEED_ORDER_COUNT
+  ordersByIdempotencyKey = new Map()
 }
 
 function simulateNetwork<T>(handler: () => T): Promise<T> {
@@ -82,6 +84,10 @@ function toOrderItems(request: CreateOrderRequest): OrderItem[] {
 
 export function createOrder(request: CreateOrderRequest): Promise<Order> {
   return simulateNetwork(() => {
+    const existingOrder = ordersByIdempotencyKey.get(request.idempotencyKey)
+    if (existingOrder) {
+      return existingOrder
+    }
     const items = toOrderItems(request)
     const order: Order = {
       id: crypto.randomUUID(),
@@ -98,6 +104,7 @@ export function createOrder(request: CreateOrderRequest): Promise<Order> {
     }
     nextOrderSequence += 1
     orders.push(order)
+    ordersByIdempotencyKey.set(request.idempotencyKey, order)
     return order
   })
 }

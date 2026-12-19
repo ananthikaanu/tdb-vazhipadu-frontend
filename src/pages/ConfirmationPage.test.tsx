@@ -31,7 +31,7 @@ describe('ConfirmationPage', () => {
   it('shows the order number, total from the API, date and booked offerings', () => {
     renderConfirmation({ order })
 
-    expect(screen.getByRole('heading', { name: 'Order placed' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Order placed' })).toHaveFocus()
     expect(screen.getByText('TDB-1051')).toBeInTheDocument()
     expect(screen.getAllByText('₹360')).toHaveLength(2)
     expect(screen.getByText('15 Jan 2027')).toBeInTheDocument()

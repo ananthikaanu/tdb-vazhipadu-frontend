@@ -1,4 +1,5 @@
 import { format, parseISO } from 'date-fns'
+import { useEffect, useRef } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { z } from 'zod'
 import type { Order } from '../api/types'
@@ -38,6 +39,11 @@ export default function ConfirmationPage() {
   const { orderNumber } = useParams()
   const location = useLocation()
   const order = readOrderFromState(location.state)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    headingRef.current?.focus()
+  }, [])
 
   if (!order || order.orderNumber !== orderNumber) {
     return (
@@ -61,7 +67,9 @@ export default function ConfirmationPage() {
   return (
     <div className="space-y-6">
       <div role="status" className="rounded border border-green-300 bg-green-50 p-4 text-green-900">
-        <h1 className="text-2xl font-semibold">Order placed</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold focus:outline-none">
+          Order placed
+        </h1>
         <p className="mt-1">Thank you, {order.devoteeName}. Your offering is booked.</p>
       </div>
       <dl className="grid gap-3 rounded border border-stone-200 bg-white p-4 sm:grid-cols-2">

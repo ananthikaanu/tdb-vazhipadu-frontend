@@ -76,12 +76,12 @@ describe('mock API', () => {
     )
   })
 
-  it('filters orders by status and phone and paginates newest first', async () => {
+  it('filters orders by status and phone and paginates newest offering date first', async () => {
     const confirmed = await settle(getOrders({ status: 'confirmed', page: 1, pageSize: 5 }))
     expect(confirmed.items).toHaveLength(5)
     expect(confirmed.items.every((order) => order.status === 'confirmed')).toBe(true)
-    const createdTimes = confirmed.items.map((order) => order.createdAt)
-    expect(createdTimes).toEqual([...createdTimes].sort().reverse())
+    const offeringDates = confirmed.items.map((order) => order.offeringDate)
+    expect(offeringDates).toEqual([...offeringDates].sort().reverse())
 
     const secondPage = await settle(getOrders({ status: 'confirmed', page: 2, pageSize: 5 }))
     expect(secondPage.items[0].id).not.toBe(confirmed.items[0].id)

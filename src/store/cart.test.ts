@@ -1,5 +1,5 @@
 import type { Offering } from '../api/types'
-import { CART_STORAGE_KEY, cartItemCount, cartTotal, MAX_QUANTITY, useCartStore } from './cart'
+import { CART_STORAGE_KEY, CART_STORAGE_VERSION, cartItemCount, cartTotal, MAX_QUANTITY, useCartStore } from './cart'
 
 const pushpanjali: Offering = { id: 'sabarimala-pushpanjali', templeId: 'sabarimala', name: 'Pushpanjali', price: 30, active: true }
 const archana: Offering = { id: 'sabarimala-archana', templeId: 'sabarimala', name: 'Archana', price: 50, active: true }
@@ -69,12 +69,25 @@ describe('cart store', () => {
       CART_STORAGE_KEY,
       JSON.stringify({
         state: { templeId: 'sabarimala', lines: [{ offeringId: pushpanjali.id, name: 'Pushpanjali', price: 30, quantity: 2 }] },
-        version: 0,
+        version: CART_STORAGE_VERSION,
       }),
     )
 
     await useCartStore.persist.rehydrate()
 
     expect(cartTotal(cart().lines)).toBe(60)
+  })
+
+  it.each([
+    ['lines that are not a list', { templeId: 'sabarimala', lines: 'broken' }],
+    ['a quantity that is not a number', { templeId: 'sabarimala', lines: [{ offeringId: pushpanjali.id, name: 'Pushpanjali', price: 30, quantity: 'abc' }] }],
+  ])('starts with an empty cart when the saved cart has %s', async (_problem, savedState) => {
+    cart().addOffering(archana)
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ state: savedState, version: CART_STORAGE_VERSION }))
+
+    await useCartStore.persist.rehydrate()
+
+    expect(cart().lines).toEqual([])
+    expect(cart().templeId).toBeNull()
   })
 })

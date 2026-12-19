@@ -1,10 +1,12 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { z } from 'zod'
 import type { Offering } from '../api/types'
 
 export const MIN_QUANTITY = 1
 export const MAX_QUANTITY = 10
 export const CART_STORAGE_KEY = 'vazhipadu-cart'
+export const CART_STORAGE_VERSION = 1
 
 export interface CartLine {
   offeringId: string
@@ -22,7 +24,26 @@ interface CartState {
   clearCart: () => void
 }
 
-const emptyCart = { templeId: null, lines: [] }
+const emptyCart: SavedCart = { templeId: null, lines: [] }
+
+const savedCartSchema = z.object({
+  templeId: z.string().nullable(),
+  lines: z.array(
+    z.object({
+      offeringId: z.string(),
+      name: z.string(),
+      price: z.number().nonnegative(),
+      quantity: z.number().int().min(MIN_QUANTITY).max(MAX_QUANTITY),
+    }),
+  ),
+})
+
+type SavedCart = Pick<CartState, 'templeId' | 'lines'>
+
+function restoreSavedCart(persistedState: unknown): SavedCart {
+  const parsed = savedCartSchema.safeParse(persistedState)
+  return parsed.success ? parsed.data : emptyCart
+}
 
 function clampQuantity(quantity: number): number {
   return Math.min(MAX_QUANTITY, Math.max(MIN_QUANTITY, Math.trunc(quantity)))
@@ -63,7 +84,10 @@ export const useCartStore = create<CartState>()(
     {
       name: CART_STORAGE_KEY,
       storage: createJSONStorage(() => localStorage),
+      version: CART_STORAGE_VERSION,
       partialize: ({ templeId, lines }) => ({ templeId, lines }),
+      migrate: (persistedState) => restoreSavedCart(persistedState),
+      merge: (persistedState, currentState) => ({ ...currentState, ...restoreSavedCart(persistedState) }),
     },
   ),
 )

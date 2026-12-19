@@ -33,7 +33,7 @@ function readOrderFromState(state: unknown): Order | undefined {
   return parsed.success ? parsed.data.order : undefined
 }
 
-const linkClassName = 'font-medium text-orange-900 underline hover:text-orange-700'
+const linkClassName = 'inline-flex min-h-11 items-center font-medium text-orange-900 underline hover:text-orange-700'
 
 export default function ConfirmationPage() {
   const { orderNumber } = useParams()

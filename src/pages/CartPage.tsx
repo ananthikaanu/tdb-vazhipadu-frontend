@@ -65,7 +65,7 @@ export default function CartPage() {
       ) : (
         <div role="status" className="rounded border border-stone-200 bg-white p-4">
           <p>Your cart is empty. Add at least one offering to place an order.</p>
-          <Link to="/" className="mt-2 inline-block font-medium text-orange-900 underline hover:text-orange-700">
+          <Link to="/" className="mt-2 inline-flex min-h-11 items-center font-medium text-orange-900 underline hover:text-orange-700">
             Browse offerings
           </Link>
         </div>

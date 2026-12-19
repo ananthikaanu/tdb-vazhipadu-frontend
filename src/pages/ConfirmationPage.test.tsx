@@ -39,7 +39,7 @@ describe('ConfirmationPage', () => {
     expect(screen.getByRole('link', { name: 'Book another offering' })).toHaveAttribute('href', '/')
   })
 
-  it('falls back to a simple message after a refresh loses the order', () => {
+  it('shows a fallback message when the page is opened without the order in router state', () => {
     renderConfirmation(null)
 
     expect(screen.getByRole('heading', { name: 'Order TDB-1051' })).toBeInTheDocument()

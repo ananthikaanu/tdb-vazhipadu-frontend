@@ -125,4 +125,27 @@ describe('OfferingsPage', () => {
 
     expect(await screen.findByText('Pushpanjali')).toBeInTheDocument()
   })
+
+  it('replaces the error with a loading status while trying again', async () => {
+    const user = userEvent.setup()
+    let resolveRetry: (offerings: Offering[]) => void = () => {}
+    mockedGetOfferings
+      .mockRejectedValueOnce(new Error('Network error'))
+      .mockImplementationOnce(
+        () =>
+          new Promise<Offering[]>((resolve) => {
+            resolveRetry = resolve
+          }),
+      )
+    renderWithProviders(<OfferingsPage />)
+
+    const alert = await screen.findByRole('alert')
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }))
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Loading offerings...')
+
+    resolveRetry(offeringsByTemple.sabarimala)
+    expect(await screen.findByText('Pushpanjali')).toBeInTheDocument()
+  })
 })

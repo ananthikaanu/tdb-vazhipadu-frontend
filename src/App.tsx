@@ -20,7 +20,7 @@ export default function App() {
     <div className="min-h-screen bg-stone-50 text-stone-900">
       <a
         href="#main-content"
-        className="sr-only rounded bg-white px-4 py-3 font-semibold text-orange-900 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-20"
+        className="sr-only rounded bg-white font-semibold text-orange-900 focus:not-sr-only focus:px-4 focus:py-3 focus:fixed focus:top-2 focus:left-2 focus:z-20"
       >
         Skip to main content
       </a>

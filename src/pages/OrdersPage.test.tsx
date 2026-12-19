@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { cancelOrder, getOrders } from '../api'
 import type { Order, OrdersQuery } from '../api/types'
 import OrdersPage from './OrdersPage'
@@ -52,7 +52,15 @@ function serveOrders(query: OrdersQuery) {
 
 function LocationProbe() {
   const location = useLocation()
-  return <pre aria-label="Current URL">{location.search}</pre>
+  const navigate = useNavigate()
+  return (
+    <>
+      <pre aria-label="Current URL">{location.search}</pre>
+      <button type="button" onClick={() => navigate(-1)}>
+        Back
+      </button>
+    </>
+  )
 }
 
 function renderOrdersPage(initialUrl = '/orders') {
@@ -165,6 +173,28 @@ describe('OrdersPage', () => {
       expect(currentSearchParams().has('page')).toBe(false)
       expect(await screen.findByRole('listitem', { name: 'Order VZP-1007' })).toBeInTheDocument()
       expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('clears the phone search on Back and does not push it into the URL again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      renderOrdersPage()
+      await screen.findByText('Page 1 of 3')
+
+      await user.type(screen.getByLabelText('Phone number'), '00007')
+      await act(() => vi.advanceTimersByTimeAsync(300))
+      expect(currentSearchParams().get('phone')).toBe('00007')
+
+      await user.click(screen.getByRole('button', { name: 'Back' }))
+      await act(() => vi.advanceTimersByTimeAsync(300))
+
+      expect(currentSearchParams().has('phone')).toBe(false)
+      expect(screen.getByLabelText('Phone number')).toHaveValue('')
+      expect(await screen.findByText('Page 1 of 3')).toBeInTheDocument()
     } finally {
       vi.useRealTimers()
     }

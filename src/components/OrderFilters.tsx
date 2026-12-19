@@ -18,7 +18,16 @@ interface OrderFiltersProps {
 const fieldClassName = 'w-full rounded border border-stone-300 bg-white px-3 py-2'
 
 export default function OrderFilters({ filters, onChange }: OrderFiltersProps) {
-  const [phoneInput, setPhoneInput] = useState(filters.phone ?? '')
+  const appliedPhone = filters.phone ?? ''
+  const [phoneInput, setPhoneInput] = useState(appliedPhone)
+  const [lastAppliedPhone, setLastAppliedPhone] = useState(appliedPhone)
+
+  if (lastAppliedPhone !== appliedPhone) {
+    setLastAppliedPhone(appliedPhone)
+    if (phoneInput.replace(/\D/g, '') !== appliedPhone) {
+      setPhoneInput(appliedPhone)
+    }
+  }
   const applyPhoneSearch = useDebouncedCallback(
     (value: string) => onChange({ phone: value.replace(/\D/g, '') }),
     PHONE_SEARCH_DELAY_MS,

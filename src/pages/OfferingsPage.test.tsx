@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { getOfferings, getTemples } from '../api'
 import type { Offering, Temple } from '../api/types'
+import { useCartStore } from '../store/cart'
 import { renderWithProviders } from '../test/renderWithProviders'
 import OfferingsPage from './OfferingsPage'
 
@@ -154,5 +155,43 @@ describe('OfferingsPage', () => {
 
     resolveRetry(offeringsByTemple.sabarimala)
     expect(await screen.findByText('Pushpanjali')).toBeInTheDocument()
+  })
+
+  it('adds offerings to the cart and counts repeated adds', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<OfferingsPage />)
+    await screen.findByText('Pushpanjali')
+
+    await user.click(screen.getByRole('button', { name: 'Add Pushpanjali to cart' }))
+    await user.click(screen.getByRole('button', { name: 'Add Pushpanjali to cart' }))
+
+    expect(screen.getByText('2 in cart')).toBeInTheDocument()
+    expect(useCartStore.getState().lines).toEqual([
+      { offeringId: 'sabarimala-pushpanjali', name: 'Pushpanjali', price: 30, quantity: 2 },
+    ])
+  })
+
+  it('does not offer an add button for unavailable offerings', async () => {
+    renderWithProviders(<OfferingsPage />)
+    await screen.findByText('Padi Pooja')
+
+    expect(screen.queryByRole('button', { name: 'Add Padi Pooja to cart' })).not.toBeInTheDocument()
+  })
+
+  it('asks before replacing a cart from another temple', async () => {
+    const user = userEvent.setup()
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+    useCartStore.getState().addOffering(offeringsByTemple.sabarimala[0])
+    renderWithProviders(<OfferingsPage />, { route: '/?temple=ettumanoor' })
+    await screen.findByText('Dhara')
+
+    await user.click(screen.getByRole('button', { name: 'Add Dhara to cart' }))
+    expect(confirmSpy).toHaveBeenCalledTimes(1)
+    expect(useCartStore.getState().templeId).toBe('sabarimala')
+
+    await user.click(screen.getByRole('button', { name: 'Add Dhara to cart' }))
+    expect(useCartStore.getState().templeId).toBe('ettumanoor')
+    expect(useCartStore.getState().lines.map((line) => line.name)).toEqual(['Dhara'])
+    confirmSpy.mockRestore()
   })
 })

@@ -63,11 +63,19 @@ describe('OfferingsPage', () => {
     await screen.findByText('Pushpanjali')
 
     await user.type(screen.getByLabelText('Search offerings'), 'zzz')
-    expect(screen.getByText('No offerings match "zzz"')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('No offerings match "zzz"')
 
     await user.click(screen.getByRole('button', { name: 'Clear search' }))
     expect(screen.getByLabelText('Search offerings')).toHaveValue('')
     expect(offeringNames()).toHaveLength(3)
+  })
+
+  it('tells the devotee when a temple has no offerings', async () => {
+    mockedGetOfferings.mockResolvedValue([])
+    renderWithProviders(<OfferingsPage />)
+
+    expect(await screen.findByText('This temple has no offerings yet.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument()
   })
 
   it('marks inactive offerings as unavailable', async () => {

@@ -44,15 +44,21 @@ function OfferingsList({ temple }: { temple: Temple }) {
         />
       )}
       {offeringsQuery.isSuccess && visibleOfferings.length === 0 && (
-        <div className="rounded border border-stone-200 bg-white p-4">
-          <p>No offerings match "{search.trim()}"</p>
-          <button
-            type="button"
-            onClick={() => setSearch('')}
-            className="mt-2 font-medium text-orange-900 underline hover:text-orange-700"
-          >
-            Clear search
-          </button>
+        <div role="status" className="rounded border border-stone-200 bg-white p-4">
+          {search.trim() ? (
+            <>
+              <p>No offerings match "{search.trim()}"</p>
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="mt-2 font-medium text-orange-900 underline hover:text-orange-700"
+              >
+                Clear search
+              </button>
+            </>
+          ) : (
+            <p>This temple has no offerings yet.</p>
+          )}
         </div>
       )}
       {visibleOfferings.length > 0 && (

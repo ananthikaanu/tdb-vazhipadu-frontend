@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { getOfferings, getTemples } from '../api'
 import type { Temple } from '../api/types'
+import AddToCartButton from '../components/AddToCartButton'
 import LoadingStatus from '../components/LoadingStatus'
 import OfferingCard from '../components/OfferingCard'
 import QueryError from '../components/QueryError'
@@ -64,7 +65,11 @@ function OfferingsList({ temple }: { temple: Temple }) {
       {visibleOfferings.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2">
           {visibleOfferings.map((offering) => (
-            <OfferingCard key={offering.id} offering={offering} />
+            <OfferingCard
+              key={offering.id}
+              offering={offering}
+              action={<AddToCartButton offering={offering} temple={temple} />}
+            />
           ))}
         </ul>
       )}

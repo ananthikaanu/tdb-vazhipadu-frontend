@@ -8,7 +8,7 @@ interface OfferingCardProps {
 }
 
 export default function OfferingCard({ offering, action }: OfferingCardProps) {
-  const cardTone = offering.active ? 'border-stone-200 bg-white' : 'border-stone-200 bg-stone-100 text-stone-500'
+  const cardTone = offering.active ? 'border-stone-200 bg-white' : 'border-stone-200 bg-stone-100 text-stone-600'
   return (
     <li
       aria-disabled={!offering.active || undefined}

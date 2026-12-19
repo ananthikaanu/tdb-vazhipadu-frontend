@@ -82,7 +82,7 @@ The default failure rate is `0.1` (10% of calls fail).
 - P2: Offering cart and order form: [#8](https://github.com/ananthikaanu/tdb-vazhipadu-frontend/pull/8)
 - P3: Order confirmation: [#9](https://github.com/ananthikaanu/tdb-vazhipadu-frontend/pull/9)
 - P4: Orders list: [#7](https://github.com/ananthikaanu/tdb-vazhipadu-frontend/pull/7)
-- P5: Mobile and accessibility (link to be added)
+- P5: Mobile and accessibility: [#10](https://github.com/ananthikaanu/tdb-vazhipadu-frontend/pull/10)
 
 ## Mobile and accessibility
 

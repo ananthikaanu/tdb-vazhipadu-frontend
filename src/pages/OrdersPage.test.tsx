@@ -1,9 +1,9 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { cancelOrder, getOrders } from '../api'
 import type { Order, OrdersQuery } from '../api/types'
+import { renderWithProviders } from '../test/renderWithProviders'
 import OrdersPage from './OrdersPage'
 
 vi.mock('../api', () => ({
@@ -64,14 +64,12 @@ function LocationProbe() {
 }
 
 function renderOrdersPage(initialUrl = '/orders') {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[initialUrl]}>
-        <OrdersPage />
-        <LocationProbe />
-      </MemoryRouter>
-    </QueryClientProvider>,
+  return renderWithProviders(
+    <>
+      <OrdersPage />
+      <LocationProbe />
+    </>,
+    { route: initialUrl },
   )
 }
 

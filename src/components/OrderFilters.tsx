@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useDebouncedCallback } from 'use-debounce'
 import type { OrderStatus } from '../api/types'
 
 export const PHONE_SEARCH_DELAY_MS = 300
@@ -18,16 +19,10 @@ const fieldClassName = 'w-full rounded border border-stone-300 bg-white px-3 py-
 
 export default function OrderFilters({ filters, onChange }: OrderFiltersProps) {
   const [phoneInput, setPhoneInput] = useState(filters.phone ?? '')
-  const appliedPhone = filters.phone ?? ''
-
-  useEffect(() => {
-    const searchDigits = phoneInput.replace(/\D/g, '')
-    if (searchDigits === appliedPhone) {
-      return
-    }
-    const timer = setTimeout(() => onChange({ phone: searchDigits }), PHONE_SEARCH_DELAY_MS)
-    return () => clearTimeout(timer)
-  }, [phoneInput, appliedPhone, onChange])
+  const applyPhoneSearch = useDebouncedCallback(
+    (value: string) => onChange({ phone: value.replace(/\D/g, '') }),
+    PHONE_SEARCH_DELAY_MS,
+  )
 
   return (
     <form role="search" aria-label="Filter orders" className="grid gap-3 sm:grid-cols-3" onSubmit={(event) => event.preventDefault()}>
@@ -60,7 +55,10 @@ export default function OrderFilters({ filters, onChange }: OrderFiltersProps) {
           placeholder="Search by phone"
           className={fieldClassName}
           value={phoneInput}
-          onChange={(event) => setPhoneInput(event.target.value)}
+          onChange={(event) => {
+            setPhoneInput(event.target.value)
+            applyPhoneSearch(event.target.value)
+          }}
         />
       </label>
     </form>

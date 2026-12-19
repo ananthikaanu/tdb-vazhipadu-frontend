@@ -109,7 +109,10 @@ export function getOrders(query: OrdersQuery): Promise<Page<Order>> {
       .filter((order) => !query.status || order.status === query.status)
       .filter((order) => !query.date || order.offeringDate === query.date)
       .filter((order) => !phoneDigits || order.phone.includes(phoneDigits))
-      .sort((first, second) => second.createdAt.localeCompare(first.createdAt))
+      .sort(
+        (first, second) =>
+          second.offeringDate.localeCompare(first.offeringDate) || second.createdAt.localeCompare(first.createdAt),
+      )
     const start = (query.page - 1) * query.pageSize
     return {
       items: matching.slice(start, start + query.pageSize),

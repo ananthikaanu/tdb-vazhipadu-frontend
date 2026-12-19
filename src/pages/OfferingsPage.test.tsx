@@ -74,7 +74,6 @@ describe('OfferingsPage', () => {
     renderWithProviders(<OfferingsPage />)
 
     const inactiveCard = (await screen.findByText('Padi Pooja')).closest('li')
-    expect(inactiveCard).toHaveAttribute('aria-disabled', 'true')
     expect(within(inactiveCard as HTMLElement).getByText('Unavailable')).toBeInTheDocument()
     const activeCard = screen.getByText('Pushpanjali').closest('li')
     expect(within(activeCard as HTMLElement).queryByText('Unavailable')).not.toBeInTheDocument()

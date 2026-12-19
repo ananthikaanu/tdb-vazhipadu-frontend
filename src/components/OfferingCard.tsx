@@ -10,10 +10,7 @@ interface OfferingCardProps {
 export default function OfferingCard({ offering, action }: OfferingCardProps) {
   const cardTone = offering.active ? 'border-stone-200 bg-white' : 'border-stone-200 bg-stone-100 text-stone-600'
   return (
-    <li
-      aria-disabled={!offering.active || undefined}
-      className={`flex flex-wrap items-center justify-between gap-3 rounded border p-4 ${cardTone}`}
-    >
+    <li className={`flex flex-wrap items-center justify-between gap-3 rounded border p-4 ${cardTone}`}>
       <div className="min-w-0">
         <h2 className="font-semibold break-words">{offering.name}</h2>
         <p className="text-sm">{formatRupees(offering.price)}</p>

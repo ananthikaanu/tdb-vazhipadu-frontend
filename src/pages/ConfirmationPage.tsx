@@ -1,10 +1,35 @@
 import { format, parseISO } from 'date-fns'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import { z } from 'zod'
 import type { Order } from '../api/types'
 import { formatRupees } from '../lib/format'
 
-interface ConfirmationState {
-  order?: Order
+const confirmationStateSchema = z.object({
+  order: z.object({
+    id: z.string(),
+    orderNumber: z.string(),
+    templeId: z.string(),
+    items: z.array(
+      z.object({
+        offeringId: z.string(),
+        name: z.string(),
+        price: z.number(),
+        quantity: z.number(),
+      }),
+    ),
+    devoteeName: z.string(),
+    phone: z.string(),
+    nakshatra: z.string(),
+    offeringDate: z.iso.date(),
+    createdAt: z.string(),
+    total: z.number(),
+    status: z.enum(['confirmed', 'cancelled']),
+  }),
+})
+
+function readOrderFromState(state: unknown): Order | undefined {
+  const parsed = confirmationStateSchema.safeParse(state)
+  return parsed.success ? parsed.data.order : undefined
 }
 
 const linkClassName = 'font-medium text-orange-900 underline hover:text-orange-700'
@@ -12,7 +37,7 @@ const linkClassName = 'font-medium text-orange-900 underline hover:text-orange-7
 export default function ConfirmationPage() {
   const { orderNumber } = useParams()
   const location = useLocation()
-  const order = (location.state as ConfirmationState | null)?.order
+  const order = readOrderFromState(location.state)
 
   if (!order || order.orderNumber !== orderNumber) {
     return (

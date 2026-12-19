@@ -46,4 +46,10 @@ describe('ConfirmationPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('no longer available')
     expect(screen.getByRole('link', { name: 'View orders' })).toHaveAttribute('href', '/orders')
   })
+
+  it('shows the fallback message instead of crashing when router state is malformed', () => {
+    renderConfirmation({ order: { orderNumber: 'TDB-1051', offeringDate: 'not a date' } })
+
+    expect(screen.getByRole('status')).toHaveTextContent('no longer available')
+  })
 })

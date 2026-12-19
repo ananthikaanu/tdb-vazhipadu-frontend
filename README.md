@@ -29,7 +29,7 @@ unreliable network.
 src/
   api/         mock API: types.ts, data.ts (seed), index.ts (functions)
   components/  reusable UI pieces
-  pages/       one file per screen (OfferingsPage, CartPage, OrdersPage)
+  pages/       one file per screen (OfferingsPage, CartPage, ConfirmationPage, OrdersPage)
   store/       zustand stores
   lib/         small helpers and constants (format, nakshatras)
   test/        test setup
@@ -78,8 +78,16 @@ The default failure rate is `0.1` (10% of calls fail).
 
 ## Pull requests
 
-- P1: Offerings list (link to be added)
-- P2: Offering cart and order form (link to be added)
-- P3: Order confirmation (link to be added)
-- P4: Orders list (link to be added)
+- P1: Offerings list: [#6](https://github.com/ananthikaanu/tdb-vazhipadu-frontend/pull/6)
+- P2: Offering cart and order form: [#8](https://github.com/ananthikaanu/tdb-vazhipadu-frontend/pull/8)
+- P3: Order confirmation: [#9](https://github.com/ananthikaanu/tdb-vazhipadu-frontend/pull/9)
+- P4: Orders list: [#7](https://github.com/ananthikaanu/tdb-vazhipadu-frontend/pull/7)
 - P5: Mobile and accessibility (link to be added)
+
+## Mobile and accessibility
+
+- Works from 360 px wide phones up to desktop with no horizontal scrolling.
+- The whole booking flow works with the keyboard alone, starting with a "Skip to main content" link.
+- Every form field has a label; errors are linked with `aria-describedby`, marked `aria-invalid` and announced with
+  `role="alert"`. On a failed submit focus moves to the first invalid field.
+- Visible focus rings, 44 px touch targets and WCAG 2.1 AA colour contrast.

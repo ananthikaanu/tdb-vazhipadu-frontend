@@ -59,7 +59,7 @@ describe('Booking flow with the keyboard only', () => {
     await waitFor(() => expect(devoteeName).toHaveFocus())
     expect(devoteeName).toHaveAttribute('aria-invalid', 'true')
     expect(devoteeName).toHaveAccessibleDescription('Enter the devotee name')
-    expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
+    expect(screen.getByText('Enter the devotee name')).toHaveAttribute('aria-live', 'polite')
 
     await user.keyboard('Lakshmi Nair')
     await user.tab()
@@ -74,7 +74,7 @@ describe('Booking flow with the keyboard only', () => {
     await user.keyboard(todayIsoDate())
     await user.tab()
     expect(screen.getByRole('button', { name: 'Place order' })).toHaveFocus()
-    expect(screen.queryAllByRole('alert')).toHaveLength(0)
+    expect(screen.queryByText('Enter the devotee name')).not.toBeInTheDocument()
 
     await user.keyboard('{Enter}')
 

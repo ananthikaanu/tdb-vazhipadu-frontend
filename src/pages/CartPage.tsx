@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { createOrder, getTemples } from '../api'
-import type { CreateOrderRequest, Order } from '../api/types'
 import CartLines from '../components/CartLines'
 import OrderForm from '../components/OrderForm'
 import type { OrderDetails } from '../lib/orderDetails'
@@ -21,9 +20,9 @@ export default function CartPage() {
   const temple = templesQuery.data?.find((candidate) => candidate.id === templeId)
 
   const placeOrder = useMutation({
-    mutationFn: (request: CreateOrderRequest) => createOrder(request),
+    mutationFn: createOrder,
     retry: false,
-    onSuccess: (order: Order) => {
+    onSuccess: (order) => {
       idempotencyKey.current = null
       clearCart()
       void queryClient.invalidateQueries({ queryKey: ['orders'] })

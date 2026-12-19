@@ -4,6 +4,15 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: 'faker', test: /node_modules[\\/]@faker-js/ }],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

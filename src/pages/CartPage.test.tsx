@@ -186,7 +186,7 @@ describe('CartPage', () => {
     await user.click(screen.getByRole('button', { name: 'Place order' }))
 
     expect(await screen.findByRole('heading', { name: 'Order placed' })).toBeInTheDocument()
-    expect(createOrder).toHaveBeenCalledWith({
+    expect(vi.mocked(createOrder).mock.calls[0][0]).toEqual({
       idempotencyKey: expect.any(String),
       templeId: 'sabarimala',
       items: [

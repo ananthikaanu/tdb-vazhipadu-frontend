@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { cancelOrder, getOrders } from '../api'
 import type { Order, OrderStatus, Page } from '../api/types'
@@ -40,6 +40,8 @@ export default function OrdersPage() {
   const queryClient = useQueryClient()
   const [orderToCancel, setOrderToCancel] = useState<Order | null>(null)
   const [cancelError, setCancelError] = useState<string | null>(null)
+  const [cancelledMessage, setCancelledMessage] = useState<string | null>(null)
+  const cancelledMessageRef = useRef<HTMLParagraphElement>(null)
 
   const ordersQuery = useQuery({
     queryKey: ['orders', { ...filters, page }],
@@ -52,6 +54,7 @@ export default function OrdersPage() {
     onSuccess: (cancelled) => {
       queryClient.setQueriesData<Page<Order>>({ queryKey: ['orders'] }, (cached) => withCancelledOrder(cached, cancelled))
       setOrderToCancel(null)
+      setCancelledMessage(`Order ${cancelled.orderNumber} cancelled.`)
       return queryClient.invalidateQueries({ queryKey: ['orders'] })
     },
     onError: (error, order) => {
@@ -102,8 +105,16 @@ export default function OrdersPage() {
     }
   }, [data, ordersQuery.isPlaceholderData, page, totalPages, goToPage])
 
+  function focusCancelledMessage(event: Event) {
+    if (cancelledMessageRef.current) {
+      event.preventDefault()
+      cancelledMessageRef.current.focus()
+    }
+  }
+
   function requestCancel(order: Order) {
     setCancelError(null)
+    setCancelledMessage(null)
     setOrderToCancel(order)
   }
 
@@ -115,6 +126,17 @@ export default function OrdersPage() {
       {cancelError && (
         <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
           {cancelError}
+        </p>
+      )}
+
+      {cancelledMessage && (
+        <p
+          ref={cancelledMessageRef}
+          role="status"
+          tabIndex={-1}
+          className="rounded border border-green-300 bg-green-50 p-3 text-green-800 focus:outline-none"
+        >
+          {cancelledMessage}
         </p>
       )}
 
@@ -157,6 +179,7 @@ export default function OrdersPage() {
           isConfirming={cancelMutation.isPending}
           onConfirm={() => cancelMutation.mutate(orderToCancel)}
           onCancel={() => setOrderToCancel(null)}
+          onCloseAutoFocus={focusCancelledMessage}
         />
       )}
     </section>

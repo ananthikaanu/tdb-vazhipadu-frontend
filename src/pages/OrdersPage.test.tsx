@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { cancelOrder, getOrders } from '../api'
@@ -214,6 +214,27 @@ describe('OrdersPage', () => {
     expect(await within(updatedOrder).findByText('Cancelled')).toBeInTheDocument()
     expect(within(updatedOrder).queryByRole('button', { name: /Cancel order/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    const cancelledMessage = screen.getByRole('status')
+    expect(cancelledMessage).toHaveTextContent('Order VZP-1001 cancelled.')
+    await waitFor(() => expect(cancelledMessage).toHaveFocus())
+  })
+
+  it('moves focus into the confirmation and back to the trigger when kept', async () => {
+    const user = userEvent.setup()
+    renderOrdersPage()
+    const order = await screen.findByRole('listitem', { name: 'Order VZP-1001' })
+    const trigger = within(order).getByRole('button', { name: 'Cancel order VZP-1001' })
+
+    await user.click(trigger)
+    const dialog = screen.getByRole('alertdialog', { name: 'Cancel order VZP-1001?' })
+    expect(within(dialog).getByRole('button', { name: 'Keep order' })).toHaveFocus()
+    await user.tab()
+    expect(within(dialog).getByRole('button', { name: 'Cancel order' })).toHaveFocus()
+    await user.tab()
+    expect(within(dialog).getByRole('button', { name: 'Keep order' })).toHaveFocus()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Keep order' }))
+    await waitFor(() => expect(trigger).toHaveFocus())
   })
 
   it('keeps the order when the confirmation is dismissed', async () => {

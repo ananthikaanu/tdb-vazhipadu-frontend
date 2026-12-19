@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { useForm, type DefaultValues } from 'react-hook-form'
 import { NAKSHATRAS } from '../lib/nakshatras'
 import {
   latestOfferingIsoDate,
@@ -14,10 +14,9 @@ interface OrderFormProps {
   onSubmit: (details: OrderDetails) => void
 }
 
-const emptyDetails: OrderDetailsInput = {
+const emptyDetails: DefaultValues<OrderDetailsInput> = {
   devoteeName: '',
   phone: '',
-  nakshatra: '' as OrderDetailsInput['nakshatra'],
   offeringDate: '',
 }
 
